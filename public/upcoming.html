@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TakeMyMock — Upcoming Interviews</title>
+
+  <!-- Tailwind for styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Your custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen">
+  <!-- Background -->
+  <div id="tm-bg"></div>
+  <div id="tm-bg-overlay"></div>
+
+  <div class="main-app-wrapper max-w-4xl mx-auto px-6 py-10">
+    <h1 class="text-2xl font-bold text-amber-800 mb-6">Upcoming Interviews</h1>
+
+    <!-- Interview list -->
+    <div id="upcoming" class="space-y-4"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed right-6 bottom-6 bg-amber-700 text-white px-4 py-2 rounded-lg hidden"></div>
+
+    <!-- Back to dashboard -->
+    <div class="mt-8">
+      <a href="dashboard.html" class="text-amber-700 underline">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    // ---- Setup user ----
+    const mockUser = JSON.parse(localStorage.getItem('mock_user') || 'null');
+    if(!mockUser){ window.location.href = 'login.html'; }
+
+    // ---- Storage helpers ----
+    function readScheduledAll() {
+      try { return JSON.parse(localStorage.getItem('scheduled') || '[]'); }
+      catch(e){ return []; }
+    }
+    function writeScheduledAll(arr) { localStorage.setItem('scheduled', JSON.stringify(arr || [])); }
+
+    // ---- Utilities ----
+    function formatLocal(dtIso){
+      const d = new Date(dtIso);
+      if(isNaN(d)) return dtIso;
+      return d.toLocaleString(undefined, { weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+    }
+    function typeFromNotes(notes=''){
+      const n = notes.toLowerCase();
+      if(n.includes('communication')) return 'Communication';
+      if(n.includes('college')) return 'College';
+      if(n.includes('job') || n.includes('hr') || n.includes('technical')) return 'Job';
+      return 'General';
+    }
+    function showToast(msg){
+      const t=document.getElementById('toast');
+      t.textContent=msg; t.classList.remove('hidden'); 
+      setTimeout(()=>t.classList.add('hidden'),3000);
+    }
+
+    // ---- Render upcoming ----
+    function renderUpcoming(){
+      const all=readScheduledAll();
+      const now=new Date();
+      const mine=all.filter(s=>s.by===mockUser.email && new Date(s.datetime)>now)
+                    .sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+      const container=document.getElementById('upcoming');
+      container.innerHTML='';
+      if(!mine.length){
+        container.innerHTML='<div class="text-sm text-amber-600">No upcoming interviews scheduled.</div>';
+        return;
+      }
+      mine.forEach(item=>{
+        const el=document.createElement('div');
+        el.className='flex justify-between items-start p-4 rounded-lg border border-amber-100 bg-white shadow-sm';
+        el.innerHTML=`
+          <div>
+            <div class="font-semibold">${formatLocal(item.datetime)}</div>
+            <div class="text-sm text-gray-600 mt-1">${item.notes||''}</div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <div class="tag">${typeFromNotes(item.notes)}</div>
+            <button class="cancel-btn text-xs px-3 py-1" data-dt="${item.datetime}">Cancel</button>
+          </div>`;
+        container.appendChild(el);
+        el.querySelector('.cancel-btn').addEventListener('click',()=>{
+          let all=readScheduledAll();
+          all=all.filter(x=>!(x.by===mockUser.email && x.datetime===item.datetime));
+          writeScheduledAll(all);
+          showToast('Interview canceled');
+          renderUpcoming();
+        });
+      });
+    }
+
+    // initial render
+    renderUpcoming();
+  </script>
+</body>
+</html>

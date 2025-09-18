@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign up – Mock Interview</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Add this to the HEAD of each HTML file -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body>
+  <div class="min-h-screen bg-gradient-to-br from-amber-50 via-amber-100 to-white flex items-center">
+  <div class="w-full max-w-4xl mx-auto px-6 lg:px-0 flex flex-col lg:flex-row gap-8 items-center">
+    <div class="hidden lg:block w-1/2">
+      <img src="images/hero.jpg" alt="TakeMyMock hero" class="rounded-xl shadow-lg w-full h-auto object-cover" />
+    </div>
+
+    <div class="auth-panel w-full lg:w-1/2 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8">
+      ...
+
+      <div class="header">
+        <div class="brand">
+          <div class="logo">MI</div>
+          <div>
+            <div class="h1">Create account</div>
+            <div class="brand-sub">Start scheduling mock interviews.</div>
+          </div>
+        </div>
+        <div class="small">Quick • Minimal</div>
+      </div>
+
+      <form id="signupForm" class="form-row">
+        <input class="input" id="name" placeholder="Full name" required>
+        <input class="input" id="email" placeholder="Email" type="email" required>
+        <input class="input" id="password" placeholder="Password (min 6 chars)" type="password" required>
+        <div id="signupError" class="error"></div>
+<button class="w-full py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-amber-700 to-amber-500 shadow-md hover:scale-[1.01] transform transition">Create account</button>
+      </form>
+
+      <div style="margin-top:12px" class="helper">Already have an account? <a class="link" href="login.html">Sign in</a></div>
+      <div class="footer">Passwords are stored locally for the demo only.</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if(password.length < 6){ document.getElementById('signupError').textContent='Password must be at least 6 characters.'; return; }
+      const users = JSON.parse(localStorage.getItem('mock_users')||'[]');
+      if(users.some(u=>u.email===email)){ document.getElementById('signupError').textContent='An account with this email already exists.'; return; }
+      users.push({name,email,password});
+      localStorage.setItem('mock_users', JSON.stringify(users));
+      localStorage.setItem('mock_user', JSON.stringify({name,email}));
+      window.location.href='dashboard.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "takemymock",
+  "version": "1.0.0",
+  "description": "TakeMyMock - Overcome interview fear (frontend with Node.js server)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.0"
+  }
+}

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TakeMyMock — Dashboard</title>
+
+  <!-- Tailwind for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Your custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen">
+  <!-- Background overlay divs (defined in styles.css) -->
+  <div id="tm-bg"></div>
+  <div id="tm-bg-overlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-app-wrapper max-w-6xl mx-auto px-6 py-10">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-8 items-start">
+
+      <!-- SIDEBAR -->
+      <aside class="col-span-1 bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow">
+        <div class="flex items-center gap-4 mb-4">
+          <div id="avatar" class="w-14 h-14 rounded-lg flex items-center justify-center text-white font-bold"
+               style="background:linear-gradient(135deg,#caa18a,#675bd2);">U</div>
+          <div>
+            <div id="userName" class="text-lg font-semibold">Student</div>
+            <div id="userEmail" class="text-sm text-amber-700">student@example.com</div>
+         
+        <nav class="space-y-2 mb-6">
+  <a href="upcoming.html" class="block px-4 py-2 rounded-lg bg-amber-100 text-amber-800 font-semibold">
+    Upcoming Interviews
+  </a>
+</nav>
+
+        <div class="mt-6">
+          <button id="signout" class="w-full py-2 rounded-lg bg-gradient-to-r from-amber-700 to-amber-500 text-white font-semibold">Sign out</button>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="col-span-3 space-y-6">
+
+        <!-- SCHEDULE FORM -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-bold">Schedule a Mock Interview</h2>
+              <p class="text-sm text-amber-600">Pick a slot and add context for the interviewer</p>
+            </div>
+            <div>
+              <button id="quickSlot" class="px-4 py-2 rounded-lg border border-amber-100 hover:bg-amber-50">Use next available</button>
+            </div>
+          </div>
+
+          <form id="scheduleForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="text-sm text-amber-700 mb-1 inline-block">Date</label>
+              <input id="date" type="date" required class="w-full rounded-lg border border-amber-100 px-4 py-2 focus:ring-2 focus:ring-amber-300">
+            </div>
+            <div>
+              <label class="text-sm text-amber-700 mb-1 inline-block">Time</label>
+              <input id="time" type="time" required class="w-full rounded-lg border border-amber-100 px-4 py-2 focus:ring-2 focus:ring-amber-300">
+            </div>
+            <div class="md:col-span-3">
+              <label class="text-sm text-amber-700 mb-1 inline-block">Notes (optional)</label>
+              <textarea id="notes" rows="2" class="w-full rounded-lg border border-amber-100 px-4 py-2 focus:ring-2 focus:ring-amber-300" placeholder="What should the interviewer focus on?"></textarea>
+            </div>
+            <div class="md:col-span-3">
+              <button type="submit" class="w-full py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-amber-700 to-amber-500">Schedule Interview</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- THREE CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="card-spot rounded-2xl p-6 bg-white/95 shadow hover:cursor-pointer">
+            <h3 class="text-lg font-bold">Communication Round</h3>
+            <p class="text-sm text-amber-600 mt-1">Improve your fluency, answers and confidence.</p>
+          </div>
+          <div class="card-spot rounded-2xl p-6 bg-white/95 shadow hover:cursor-pointer">
+            <h3 class="text-lg font-bold">College Interview</h3>
+            <p class="text-sm text-amber-600 mt-1">Prepare for academic and admission style interviews.</p>
+          </div>
+          <div class="card-spot rounded-2xl p-6 bg-white/95 shadow hover:cursor-pointer">
+            <h3 class="text-lg font-bold">Job Interviews</h3>
+            <p class="text-sm text-amber-600 mt-1">Technical & HR rounds — mock interviews tailored to roles.</p>
+          </div>
+        </div>
+
+        <!-- UPCOMING INTERVIEWS -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow">
+          <h3 class="text-lg font-bold mb-3">Upcoming Interviews</h3>
+          <div id="upcoming" class="space-y-3"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed right-6 bottom-6 bg-amber-700 text-white px-4 py-2 rounded-lg hidden"></div>
+
+  <!-- INLINE JS -->
+  <script>
+    // ---- Setup user ----
+    const mockUser = JSON.parse(localStorage.getItem('mock_user') || 'null');
+    if(!mockUser){ window.location.href = 'login.html'; }
+    document.getElementById('userName').textContent = mockUser.name;
+    document.getElementById('userEmail').textContent = mockUser.email;
+    document.getElementById('avatar').textContent = (mockUser.name||'U').charAt(0).toUpperCase();
+
+    // ---- Storage helpers ----
+    function readScheduledAll() {
+      try { return JSON.parse(localStorage.getItem('scheduled') || '[]'); }
+      catch(e){ return []; }
+    }
+    function writeScheduledAll(arr) { localStorage.setItem('scheduled', JSON.stringify(arr || [])); }
+
+    // ---- Utilities ----
+    function formatLocal(dtIso){
+      const d = new Date(dtIso);
+      if(isNaN(d)) return dtIso;
+      return d.toLocaleString(undefined, { weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+    }
+    function typeFromNotes(notes=''){
+      const n = notes.toLowerCase();
+      if(n.includes('communication') || n.includes('speak')) return 'Communication';
+      if(n.includes('college') || n.includes('admission')) return 'College';
+      if(n.includes('job') || n.includes('hr') || n.includes('technical')) return 'Job';
+      return 'General';
+    }
+    function showToast(msg){
+      const t=document.getElementById('toast');
+      t.textContent=msg; t.classList.remove('hidden'); 
+      setTimeout(()=>t.classList.add('hidden'),3000);
+    }
+
+    // ---- Render upcoming ----
+    function renderUpcoming(){
+      const all=readScheduledAll();
+      const now=new Date();
+      const mine=all.filter(s=>s.by===mockUser.email && new Date(s.datetime)>now)
+                    .sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+      const container=document.getElementById('upcoming');
+      container.innerHTML='';
+      if(!mine.length){
+        container.innerHTML='<div class="text-sm text-amber-500">No upcoming interviews — schedule one above.</div>';
+        return;
+      }
+      mine.forEach(item=>{
+        const el=document.createElement('div');
+        el.className='upcoming-item flex justify-between items-start';
+        el.innerHTML=`
+          <div>
+            <div class="font-semibold">${formatLocal(item.datetime)}</div>
+            <div class="text-sm text-gray-600 mt-1">${item.notes||''}</div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <div class="tag">${typeFromNotes(item.notes)}</div>
+            <button class="cancel-btn text-xs px-3 py-1" data-dt="${item.datetime}">Cancel</button>
+          </div>`;
+        container.appendChild(el);
+        el.querySelector('.cancel-btn').addEventListener('click',()=>{
+          let all=readScheduledAll();
+          all=all.filter(x=>!(x.by===mockUser.email && x.datetime===item.datetime));
+          writeScheduledAll(all);
+          showToast('Interview canceled');
+          renderUpcoming();
+        });
+      });
+    }
+
+    // ---- Schedule form ----
+    document.getElementById('scheduleForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      const date=document.getElementById('date').value;
+      const time=document.getElementById('time').value;
+      const notes=document.getElementById('notes').value.trim();
+      if(!date||!time){ showToast('Please select date and time'); return; }
+      const datetime=new Date(date+'T'+time).toISOString();
+      const scheduled=readScheduledAll();
+      scheduled.push({by:mockUser.email, datetime, notes});
+      writeScheduledAll(scheduled);
+      showToast('Interview scheduled');
+      renderUpcoming();
+      e.target.reset();
+    });
+
+    // ---- Quick slot ----
+    document.getElementById('quickSlot').addEventListener('click',()=>{
+      const d=new Date(); d.setHours(d.getHours()+24);
+      document.getElementById('date').value=d.toISOString().slice(0,10);
+      document.getElementById('time').value=d.toTimeString().slice(0,5);
+    });
+
+    // ---- Sign out ----
+    document.getElementById('signout').addEventListener('click',()=>{
+      localStorage.removeItem('mock_user');
+      window.location.href='login.html';
+    });
+
+    // initial render
+    renderUpcoming();
+  </script>
+  
+</body>
+</html>
+<!doctype html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login – Mock Interview</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Add this to the HEAD of each HTML file -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body>
+  <div class="min-h-screen bg-gradient-to-br from-amber-50 via-amber-100 to-white flex items-center">
+  <div class="w-full max-w-4xl mx-auto px-6 lg:px-0 flex flex-col lg:flex-row gap-8 items-center">
+    <!-- Hero / Illustration -->
+    <div class="hidden lg:block w-1/2">
+      <img src="images/hero.jpg" alt="TakeMyMock hero" class="rounded-xl shadow-lg w-full h-auto object-cover" />
+    </div>
+
+    <!-- Card -->
+    <div class="auth-panel w-full lg:w-1/2 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8">
+      ...
+
+      <div class="header">
+        <div class="brand">
+          <div class="inline-flex items-center justify-center h-12 w-12 rounded-lg text-white font-bold"
+     style="background:linear-gradient(135deg,#7a4b2a,#b87349);">
+  TM
+</div>
+
+          <div>
+            <div class="h1">Mock Interview</div>
+            <div class="brand-sub">Practice calmly. Improve daily.</div>
+          </div>
+        </div>
+        <div class="small">Demo • Frontend-only</div>
+      </div>
+
+      <h3>Sign in to continue</h3>
+      <p class="helper">Use your account to schedule a mock interview. Emails are simulated locally.</p>
+
+      <form id="loginForm" class="form-row single" style="margin-top:12px">
+        <input class="input" id="loginEmail" placeholder="Email" type="email" required>
+        <input class="input" id="loginPassword" placeholder="Password" type="password" required style="margin-top:10px">
+        <div id="loginError" class="error" style="margin-top:6px"></div>
+<input id="loginEmail" class="w-full rounded-lg border border-amber-100 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-300" placeholder="Email" type="email" required>
+      </form>
+
+      <div style="margin-top:12px" class="helper">
+        Don't have an account? <a class="link" href="signup.html">Create one</a>
+      </div>
+      <div class="footer">This is a front-end demo. Replace localStorage logic with backend endpoints in production.</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    loginForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const users = JSON.parse(localStorage.getItem('mock_users')||'[]');
+      const user = users.find(u=>u.email===email && u.password===password);
+      if(!user){ document.getElementById('loginError').textContent='Invalid credentials. Try signing up.'; return; }
+      localStorage.setItem('mock_user', JSON.stringify({name:user.name,email:user.email}));
+      window.location.href='dashboard.html';
+    });
+  </script>
+</body>
+</html>
